@@ -1,0 +1,139 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSavedRun(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.heroName is string && data.heroName.size() >= 1 && data.heroName.size() <= 30 &&
+             data.raceName is string && data.raceName.size() >= 1 && data.raceName.size() <= 30 &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 30 &&
+             data.level is int && data.level >= 1 && data.level <= 999 &&
+             data.locationTitle is string && data.locationTitle.size() >= 1 && data.locationTitle.size() <= 120 &&
+             data.turnCount is int && data.turnCount >= 1 &&
+             data.seedLabel is string && data.seedLabel.size() >= 1 && data.seedLabel.size() <= 40 &&
+             data.stateJson is string && data.stateJson.size() >= 2 && data.stateJson.size() <= 900000 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidHallOfFameEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.heroName is string && data.heroName.size() >= 1 && data.heroName.size() <= 30 &&
+             data.raceName is string && data.raceName.size() >= 1 && data.raceName.size() <= 30 &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 30 &&
+             data.level is int && data.level >= 1 && data.level <= 999 &&
+             data.maxDepth is int && data.maxDepth >= 0 && data.maxDepth <= 999 &&
+             data.score is int && data.score >= 0 &&
+             data.kills is int && data.kills >= 0 &&
+             data.victory is bool &&
+             data.causeOfDeath is string && data.causeOfDeath.size() >= 1 && data.causeOfDeath.size() <= 200 &&
+             data.seedLabel is string && data.seedLabel.size() >= 1 && data.seedLabel.size() <= 40 &&
+             data.artifactsCount is int && data.artifactsCount >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidArtifactCodexEntry(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.artifactName is string && data.artifactName.size() >= 1 && data.artifactName.size() <= 120 &&
+             data.lore is string && data.lore.size() >= 1 && data.lore.size() <= 400 &&
+             data.rarity is string && data.rarity.size() >= 1 && data.rarity.size() <= 40 &&
+             data.depthFound is int && data.depthFound >= 0 && data.depthFound <= 999 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId}/saved_runs/{runId} {
+      allow get: if isOwner(userId) && isValidId(runId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(runId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'heroName', 'raceName', 'className', 'level',
+                         'locationTitle', 'turnCount', 'seedLabel', 'stateJson',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'heroName', 'raceName', 'className', 'level',
+                         'locationTitle', 'turnCount', 'seedLabel', 'stateJson',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSavedRun(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(runId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidSavedRun(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'heroName', 'raceName', 'className', 'level',
+                         'locationTitle', 'turnCount', 'seedLabel', 'stateJson', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(runId);
+    }
+
+    match /users/{userId}/hall_of_fame/{entryId} {
+      allow get: if isOwner(userId) && isValidId(entryId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(entryId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'heroName', 'raceName', 'className', 'level',
+                         'maxDepth', 'score', 'kills', 'victory', 'causeOfDeath',
+                         'seedLabel', 'artifactsCount', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'heroName', 'raceName', 'className', 'level',
+                         'maxDepth', 'score', 'kills', 'victory', 'causeOfDeath',
+                         'seedLabel', 'artifactsCount', 'createdAt'
+                       ]) &&
+                       isValidHallOfFameEntry(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(entryId);
+    }
+
+    match /users/{userId}/artifact_codex/{artifactKey} {
+      allow get: if isOwner(userId) && isValidId(artifactKey);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(artifactKey) &&
+                       incoming().keys().hasAll([
+                         'userId', 'artifactName', 'lore', 'rarity', 'depthFound', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'artifactName', 'lore', 'rarity', 'depthFound', 'createdAt'
+                       ]) &&
+                       isValidArtifactCodexEntry(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(artifactKey);
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "entities": {
+    "SavedRun": {
+      "title": "SavedRun",
+      "description": "Cloud-saved active roguelike expedition belonging to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "heroName": {
+          "type": "string",
+          "description": "Hero display name."
+        },
+        "raceName": {
+          "type": "string",
+          "description": "Hero race display name."
+        },
+        "className": {
+          "type": "string",
+          "description": "Hero class display name."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Hero character level."
+        },
+        "locationTitle": {
+          "type": "string",
+          "description": "Current wilderness or dungeon floor title."
+        },
+        "turnCount": {
+          "type": "integer",
+          "description": "Current turn counter."
+        },
+        "seedLabel": {
+          "type": "string",
+          "description": "Procedural world seed label."
+        },
+        "stateJson": {
+          "type": "string",
+          "description": "Serialized GameState JSON snapshot."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "heroName",
+        "raceName",
+        "className",
+        "level",
+        "locationTitle",
+        "turnCount",
+        "seedLabel",
+        "stateJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HallOfFameEntry": {
+      "title": "HallOfFameEntry",
+      "description": "Immutable record of a completed or fallen Rpg Wilds expedition.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "heroName": {
+          "type": "string",
+          "description": "Hero display name."
+        },
+        "raceName": {
+          "type": "string",
+          "description": "Hero race display name."
+        },
+        "className": {
+          "type": "string",
+          "description": "Hero class display name."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Final hero level."
+        },
+        "maxDepth": {
+          "type": "integer",
+          "description": "Deepest dungeon danger tier reached."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Final run score."
+        },
+        "kills": {
+          "type": "integer",
+          "description": "Total monsters defeated."
+        },
+        "victory": {
+          "type": "boolean",
+          "description": "True if the Dread Overlord was vanquished."
+        },
+        "causeOfDeath": {
+          "type": "string",
+          "description": "Epitaph or victory summary."
+        },
+        "seedLabel": {
+          "type": "string",
+          "description": "Procedural world seed label."
+        },
+        "artifactsCount": {
+          "type": "integer",
+          "description": "Number of mythic artifacts collected."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Completion timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "heroName",
+        "raceName",
+        "className",
+        "level",
+        "maxDepth",
+        "score",
+        "kills",
+        "victory",
+        "causeOfDeath",
+        "seedLabel",
+        "artifactsCount",
+        "createdAt"
+      ]
+    },
+    "ArtifactCodexEntry": {
+      "title": "ArtifactCodexEntry",
+      "description": "Discovered mythic artifact recorded in the player's cloud codex.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "artifactName": {
+          "type": "string",
+          "description": "Artifact display name."
+        },
+        "lore": {
+          "type": "string",
+          "description": "Procedural artifact lore."
+        },
+        "rarity": {
+          "type": "string",
+          "description": "Artifact rarity label."
+        },
+        "depthFound": {
+          "type": "integer",
+          "description": "Depth where the artifact was discovered."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Discovery timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "artifactName",
+        "lore",
+        "rarity",
+        "depthFound",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/saved_runs/{runId}": {
+      "schema": {
+        "$ref": "#/entities/SavedRun"
+      },
+      "description": "Active cloud-saved expedition document per user."
+    },
+    "/users/{userId}/hall_of_fame/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/HallOfFameEntry"
+      },
+      "description": "Per-user Hall of Fame run history and tombstones."
+    },
+    "/users/{userId}/artifact_codex/{artifactKey}": {
+      "schema": {
+        "$ref": "#/entities/ArtifactCodexEntry"
+      },
+      "description": "Per-user discovered Mythic Artifacts codex."
+    }
+  }
+}

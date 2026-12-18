@@ -1,0 +1,6 @@
+{
+  "name": "GlyphWilds",
+  "description": "100% offline Pure ASCII roguelike with modular gameplay systems, endless procedural wilds & dungeons, mining, forging, campcraft, and Morrowind-style soul enchanting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
